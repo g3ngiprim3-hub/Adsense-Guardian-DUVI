@@ -5,8 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const normalizeBase = (raw?: string): string => {
-  if (!raw || raw === '/') return '/';
-  const withLeading = raw.startsWith('/') ? raw : `/${raw}`;
+  const collapsed = (raw || '/').trim().replace(/\/+/g, '/');
+  if (!collapsed || collapsed === '/') return '/';
+  const withLeading = collapsed.startsWith('/') ? collapsed : `/${collapsed}`;
   return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
 };
 

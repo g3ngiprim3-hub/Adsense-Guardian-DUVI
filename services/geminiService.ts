@@ -43,6 +43,11 @@ export const generateAnalysis = async (
   });
 
   if (!response.ok) {
+    if (response.status === 404 || response.status === 405) {
+      throw new Error(
+        'Esta auditoría con IA requiere el servidor backend activo. En GitHub Pages estático siguen disponibles PageSpeed Insights, checklist SEO, análisis CSV de Search Console y comparativa de redes.'
+      );
+    }
     throw new Error(await parseErrorMessage(response));
   }
 
@@ -72,6 +77,11 @@ export const analyzeAdFit = async (payload: AdAnalysisRequest): Promise<AdAnalys
   });
 
   if (!response.ok) {
+    if (response.status === 404 || response.status === 405) {
+      throw new Error(
+        'El simulador con IA requiere el servidor backend activo (no disponible en hosting estático de GitHub Pages).'
+      );
+    }
     throw new Error(await parseErrorMessage(response));
   }
 
@@ -88,6 +98,18 @@ export const fetchMarketUpdates = async (
     body: JSON.stringify({ language, force: Boolean(options?.force) }),
   });
 
+  if (response.status === 404 || response.status === 405) {
+    return {
+      updatedAt: new Date().toISOString(),
+      summary: '',
+      updates: [],
+      benchmarkHighlights: [],
+      sources: [],
+      grounded: false,
+      groundingNote: 'Modo PWA estático activo: operando con datos guardados localmente.',
+    };
+  }
+
   if (!response.ok) {
     throw new Error(await parseErrorMessage(response));
   }
@@ -103,6 +125,11 @@ export const verifyAdsTxt = async (url: string): Promise<AdsTxtReport> => {
   });
 
   if (!response.ok) {
+    if (response.status === 404 || response.status === 405) {
+      throw new Error(
+        'La verificación directa de ads.txt requiere el servidor backend (por política CORS de navegadores en GitHub Pages).'
+      );
+    }
     throw new Error(await parseErrorMessage(response));
   }
 
