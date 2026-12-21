@@ -1,0 +1,8 @@
+{
+  "name": "AdSense Guardian DUVI",
+  "description": "Una aplicación experta en SEO Técnico y Google Search Console diseñada para optimizar sitios web para la aprobación de AdSense.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

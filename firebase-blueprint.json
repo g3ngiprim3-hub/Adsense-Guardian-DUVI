@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile for an authenticated user managing multiple domains.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email (strictly owner-private PII).",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the signed-in account menu.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preferredLang": {
+          "type": "string",
+          "description": "Preferred interface language code.",
+          "enum": ["es", "en", "zh", "ja", "fil", "hi", "ms"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "ManagedDomain": {
+      "title": "ManagedDomain",
+      "description": "A website domain owned or managed by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the domain owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Public HTTP/HTTPS URL of the managed domain.",
+          "minLength": 8,
+          "maxLength": 300,
+          "pattern": "^https?://.+"
+        },
+        "label": {
+          "type": "string",
+          "description": "Friendly display label for the domain.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "lastAdsTxtStatus": {
+          "type": "string",
+          "description": "Latest ads.txt check outcome.",
+          "enum": ["valid", "missing", "issues"]
+        },
+        "lastPerformanceScore": {
+          "type": "number",
+          "description": "Latest Lighthouse performance score (0-100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the domain was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the domain was last updated."
+        }
+      },
+      "required": ["ownerId", "url", "label", "createdAt", "updatedAt"]
+    },
+    "SavedReport": {
+      "title": "SavedReport",
+      "description": "Saved SEO audit or ad analysis report belonging strictly to the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the report owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Type of report stored.",
+          "enum": ["audit", "ad-analysis"]
+        },
+        "promptTitle": {
+          "type": "string",
+          "description": "Title of the audit or ad analysis.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "url": {
+          "type": "string",
+          "description": "Target URL or winning platform label.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "summary": {
+          "type": "string",
+          "description": "Report markdown or summary text.",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was saved."
+        }
+      },
+      "required": ["ownerId", "kind", "promptTitle", "url", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles isolated per authenticated UID."
+    },
+    "/users/{userId}/domains/{domainId}": {
+      "schema": { "$ref": "#/entities/ManagedDomain" },
+      "description": "Domains managed by the authenticated user."
+    },
+    "/users/{userId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SavedReport" },
+      "description": "Saved SEO audits and ad analyzer reports owned by the authenticated user."
+    }
+  }
+}
